@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+    Project: Lander Test Environment
+    Version: 1.3
+    Date:    2026-12-24
+    Author:  Rohin Gosling
+    Description: Offline inspection viewport, flight controls and telemetry.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+    <title>Lander Test Environment</title>
+    <!-- styles -->
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M9 27 13 15 Q15 8 20 4 Q25 8 27 15 L31 27 Q20 31 9 27Z M12 19Q20 22 28 19 M12 28 8 35M28 28 32 35M5 35H11M29 35H35M17 33H23"/>
+                <circle cx="20" cy="14" r="2.5"/>
+            </svg>
+            <h1>Lander Test Environment</h1>
+        </div>
+        <div id="modes" role="group" aria-label="Operating mode">
+            <button id="landing" aria-pressed="true"><i data-icon="landing"></i>Landing</button>
+            <button id="orbit" aria-pressed="false"><i data-icon="orbit"></i>Orbit</button>
+        </div>
+        <div class="actions">
+            <button id="reset" title="Reset the entire scene"><i data-icon="reset"></i><span>Reset</span></button>
+            <button id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen"><i data-icon="fullscreen"></i></button>
+        </div>
+    </header>
+    <main>
+        <section id="viewport" aria-label="Lander inspection">
+            <div id="world"></div>
+            <div id="tools">
+                <label id="cameras" class="glass">
+                    <i data-icon="camera"></i>
+                    <select id="camera" aria-label="Camera view">
+                        <option value="overview">Overview</option>
+                        <option value="site" data-ground>Full site</option>
+                        <option value="overhead" data-ground>Overhead</option>
+                        <option value="crew">Crew hatch</option>
+                        <option value="cargo">Cargo hatch</option>
+                        <option value="crane">Cargo crane</option>
+                        <option value="crewLadder">Crew ladder</option>
+                        <option value="cargoLadder">Cargo ladder</option>
+                        <option value="port">Docking port</option>
+                        <option value="below">Underside</option>
+                        <optgroup label="Landing gear">
+                            <option value="foot1">Foot 01</option>
+                            <option value="foot2">Foot 02</option>
+                            <option value="foot3">Foot 03</option>
+                            <option value="foot4">Foot 04</option>
+                        </optgroup>
+                        <optgroup label="Inside the capsule">
+                            <option value="deck1">Cargo deck</option>
+                            <option value="deck2">Crew deck</option>
+                            <option value="toilet">Toilet cutaway</option>
+                            <option value="hinge">Console hinge</option>
+                            <option value="commander">Commander</option>
+                            <option value="deck3">Docking deck</option>
+                        </optgroup>
+                    </select>
+                    <i data-icon="down"></i>
+                </label>
+                <button id="frame" class="glass" title="Restore this camera view (F)" aria-label="Restore this camera view"><i data-icon="focus"></i></button>
+                <button id="lighting" class="glass" title="Switch between day and night and reset spotlight switches" aria-label="Dim environment" aria-pressed="false"><i data-icon="moon"></i></button>
+            </div>
+            <canvas id="axes" width="168" height="168" aria-hidden="true"></canvas>
+            <div id="help">
+                <span>Drag to orbit</span>
+                <span>Right-drag to pan</span>
+                <span>Ctrl + right-drag to move forward/back</span>
+                <span>Scroll to zoom</span>
+            </div>
+            <div id="loading" role="status">Loading the lander…</div>
+            <div id="captureNotice" role="status" hidden></div>
+        </section>
+        <div id="flight">
+            <div id="transport">
+                <button id="screenshot" aria-label="Screenshot" title="Screenshot"><i data-icon="camera"></i><span>Screenshot</span></button>
+                <button id="record" aria-label="Record" title="Record video" aria-pressed="false"><i></i><span>Record</span></button>
+                <button id="playDescent" aria-controls="altitudeControl">
+                    <i data-icon="play"></i><i data-icon="pause" hidden></i><span>Play</span>
+                </button>
+            </div>
+            <div id="altitudeControl"></div>
+            <div id="descentSpeed" role="group" aria-label="Descent speed">
+                <button value="0.25">0.25x</button>
+                <button value="0.5">0.5x</button>
+                <button value="0.75">0.75x</button>
+                <button value="1">1.0x</button>
+            </div>
+        </div>
+        <aside aria-label="Model controls">
+            <nav aria-label="Test panels">
+                <button data-panel="terrain" aria-pressed="true"><i data-icon="terrain"></i>Terrain</button>
+                <button data-panel="gear"><i data-icon="gear"></i>Gear</button>
+                <button data-panel="systems"><i data-icon="systems"></i>Systems</button>
+                <button data-panel="crew"><i data-icon="person"></i>Crew</button>
+                <button data-panel="lights"><i data-icon="bulb"></i>Lights</button>
+                <button data-panel="cameraControls"><i data-icon="camera"></i>Camera</button>
+                <button data-panel="capture" title="Screenshots and video recording"><i data-icon="video"></i>Capture</button>
+            </nav>
+            <div id="panels">
+                <section id="terrain"></section>
+                <section id="gear" hidden></section>
+                <section id="systems" hidden>
+                    <div id="allGear"></div>
+                    <div class="divider"></div>
+                </section>
+                <section id="crew" aria-label="Explorers" hidden></section>
+                <section id="lights" hidden></section>
+                <section id="cameraControls" hidden></section>
+                <section id="capture" aria-label="Screenshots and video recording" hidden>
+                    <div class="heading"><h2>Capture</h2><small id="captureMode">3D view</small></div>
+                    <label class="row">Include full UI<input type="checkbox" id="includeUI"></label>
+                    <p id="captureHint"></p>
+                    <div class="divider"></div>
+                    <div class="heading"><h2>Screenshot</h2><small>PNG</small></div>
+                    <div class="resolution">
+                        <label>Width<input id="screenshotWidth" type="number" required min="1" max="8192" value="1920" aria-label="Screenshot width"></label>
+                        <span>×</span>
+                        <label>Height<input id="screenshotHeight" type="number" required min="1" max="8192" value="1080" aria-label="Screenshot height"></label>
+                        <span>px</span>
+                    </div>
+                    <label for="screenshotPath">Save screenshots to</label>
+                    <div class="destination">
+                        <input id="screenshotPath" readonly value="Browser downloads">
+                        <button id="screenshotFolder" aria-label="Choose screenshot folder" title="Choose screenshot folder"><i data-icon="folder"></i></button>
+                        <button id="screenshotClear" aria-label="Download screenshots instead" title="Use browser downloads" hidden>×</button>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="heading"><h2>Video</h2><small id="videoFormat"></small></div>
+                    <div class="resolution">
+                        <label>Width<input id="videoWidth" type="number" required min="1" max="8192" value="1920" aria-label="Video width"></label>
+                        <span>×</span>
+                        <label>Height<input id="videoHeight" type="number" required min="1" max="8192" value="1080" aria-label="Video height"></label>
+                        <span>px</span>
+                    </div>
+                    <label for="videoPath">Save videos to</label>
+                    <div class="destination">
+                        <input id="videoPath" readonly value="Browser downloads">
+                        <button id="videoFolder" aria-label="Choose video folder" title="Choose video folder"><i data-icon="folder"></i></button>
+                        <button id="videoClear" aria-label="Download videos instead" title="Use browser downloads" hidden>×</button>
+                    </div>
+                    <p id="captureSupport" hidden></p>
+                </section>
+            </div>
+            <section id="telemetry">
+                <div class="heading"><h2>Foot contact</h2><span id="contact"></span></div>
+                <table>
+                    <thead><tr><th>Foot</th><th>Stroke</th><th>Tilt</th><th>Gap</th></tr></thead>
+                    <tbody id="stations"></tbody>
+                </table>
+            </section>
+        </aside>
+    </main>
+    <noscript>Enable JavaScript to run Lander Test Environment.</noscript>
+    <!-- runtime -->
+</body>
+</html>

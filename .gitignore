@@ -1,0 +1,11 @@
+# Viewer build dependencies
+/.build/
+node_modules/
+
+# IDE / editor
+.idea/
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db

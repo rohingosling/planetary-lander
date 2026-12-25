@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="46" viewBox="0 0 332 46" role="img" aria-labelledby="title">
+    <title id="title">Launch Lander Test Environment</title>
+    <rect x="0.5" y="0.5" width="331" height="45" rx="8" fill="#ffc16f" stroke="#c48a42"/>
+    <g fill="#101319">
+        <path d="M20 15a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 20 31Z"/>
+        <text x="180" y="28.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">Launch Lander Test Environment</text>
+    </g>
+</svg>
